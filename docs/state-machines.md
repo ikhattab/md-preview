@@ -274,6 +274,21 @@ stateDiagram-v2
   open --> open: HEADINGS
 ```
 
+## previewLibraries
+
+Whether the preview may load highlight.js, KaTeX, and Pele for what the document uses. A narrow screen starts on the editor with the preview hidden, so they wait until the reader shows the preview, reaches for its tab (hover, touch, or focus), or exports. Wide screens show the preview from the start. Once wanted, they load as soon as the document needs them.
+
+- Defined in [`lib/machines/preview.js`](../lib/machines/preview.js)
+- State shown on `#previewPane`
+
+```mermaid
+stateDiagram-v2
+  [*] --> deferred
+  deferred --> wanted: SHOWN
+  deferred --> wanted: REACHED
+  deferred --> wanted: EXPORT
+```
+
 ## previewRender
 
 Rendering the preview at most once per animation frame. A forced render, needed when something other than the markdown changed, isn't lost when it joins one already waiting.
@@ -408,7 +423,7 @@ stateDiagram-v2
 
 ## vendorLoader
 
-Loading code the page can start without, the first time it is needed: highlight.js for code, KaTeX for math, and Pele for diagrams when the preview shows them, the preview itself once the editor has painted, and import and export when the reader reaches for them. It counts as loaded only once all of it is, and it's tried again after a failure. In development these run as hljsLoader, katexLoader, mermaidLoader, previewLoader, and filesLoader.
+Loading code the page can start without, the first time it is needed: highlight.js for code and each language a code block uses, KaTeX for math, and Pele for diagrams when the preview shows them, the preview itself once the editor has painted, and import and export when the reader reaches for them. It counts as loaded only once all of it is, and it's tried again after a failure. In development these run as hljsLoader, one per language like hljsPythonLoader, katexLoader, mermaidLoader, previewLoader, and filesLoader.
 
 - Defined in [`lib/machines/vendor-loader.js`](../lib/machines/vendor-loader.js)
 

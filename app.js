@@ -22,10 +22,10 @@ import {
 import { loadTheme, toggleTheme } from './lib/theme.js';
 import {
   bindResizeListeners,
+  bindViewTabListeners,
   handleViewportResize,
   initLayout,
   isMobile,
-  setMobileView,
   prepareForPaste,
   throttledSyncEditorToPreview,
   throttledSyncPreviewToEditor,
@@ -58,7 +58,6 @@ const {
   scrollSyncToggle,
   lintToggle,
   remoteImagesToggle,
-  viewTabs,
 } = dom;
 
 if ('scrollRestoration' in history) {
@@ -130,11 +129,7 @@ function setupEventListeners() {
     });
   }
 
-  viewTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      setMobileView(tab.dataset.view);
-    });
-  });
+  bindViewTabListeners();
 
   let resizeTimeout;
   window.addEventListener('resize', () => {

@@ -202,6 +202,7 @@ Every piece of state that changes over time, from the export dialog to the toast
 | `lib/lazy-vendors.js`           | Lazy loading for highlight.js, KaTeX, and Mermaid           |
 | `lib/loader.js`                 | Loads a module once, the first time it's needed             |
 | `lib/hljs-theme.js`             | Light and dark code highlighting themes                     |
+| `lib/hljs-languages.js`         | The highlighted languages and the names code fences use     |
 | `lib/toast.js`                  | Toast notifications                                         |
 | `lib/offline.js`                | Service worker registration and the update prompt           |
 | `lib/outline.js`                | Document outline side panel                                 |
