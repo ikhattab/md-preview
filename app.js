@@ -7,7 +7,8 @@ import './lib/fonts.js';
 import './styles.css';
 
 import { dom } from './lib/dom.js';
-import { bindPreviewLinkListeners, configureMarked, schedulePreviewUpdate } from './lib/preview.js';
+import { schedulePreviewUpdate, startPreview } from './lib/preview-start.js';
+import { showToast } from './lib/toast.js';
 import { updateLineGutter, syncGutterScroll } from './lib/gutter.js';
 import { initTooltips } from './lib/tooltip.js';
 import {
@@ -39,7 +40,7 @@ import {
   resetPaneScrollPositions,
   saveContent,
 } from './lib/content.js';
-import { bindImportExportListeners } from './lib/import-export.js';
+import { bindFileMenuListeners } from './lib/file-menu.js';
 import { bindShortcuts } from './lib/shortcuts.js';
 import { bindHeaderMenuListeners } from './lib/header-menu.js';
 import { renderStaticIcons } from './lib/icons.js';
@@ -90,10 +91,9 @@ function setupEventListeners() {
     }, 0);
   });
 
-  bindImportExportListeners();
+  bindFileMenuListeners();
   bindShortcuts();
   bindHeaderMenuListeners();
-  bindPreviewLinkListeners();
 
   themeToggle.addEventListener('click', toggleTheme);
 
@@ -162,12 +162,12 @@ function init() {
   renderStaticIcons();
   initMediaViewer();
   initTooltips();
-  configureMarked();
   loadTheme();
   initLayout();
   loadLintPreference();
   loadRemoteImagePreference();
   loadContent();
+  startPreview().catch(() => showToast("Couldn't load the preview. Reload to try again."));
   refreshGutter();
   resetPaneScrollPositions();
   normalizeEditorPosition();

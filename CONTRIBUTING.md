@@ -29,7 +29,7 @@ The e2e tests serve `dist/` with the headers from [`_headers`](_headers), includ
 
 - **Privacy first.** Content never leaves the user's device. Don't add analytics, CDNs, remote fonts, or any network requests.
 - **No UI framework.** The app is plain HTML, CSS, and ES modules bundled with Vite. See the project structure in the [README](README.md#project-structure).
-- **Keep startup fast.** Heavy dependencies (highlight.js, KaTeX, Mermaid) are lazy-loaded in `lib/lazy-vendors.js`; new heavy features should be too.
+- **Keep startup fast.** The editor paints before the preview's first render (`lib/preview-start.js`), import and export load when the reader first points at them (`lib/file-menu.js`), and heavy dependencies (highlight.js, KaTeX, Mermaid) are lazy-loaded in `lib/lazy-vendors.js`. New features that aren't on screen at startup should load the same way.
 - **Sanitize rendered output.** Anything that turns markdown into HTML must go through DOMPurify.
 - **Test both themes** and a narrow mobile viewport for UI changes.
 - **State changes through machines.** Anything that changes over time (a dialog, a toggle, a load, a drag) is a state machine. Define it in `lib/machines/` as pure data, run it with `createMachine` from `lib/machine.js` in the module that owns the feature, do side effects in its listener, and show its state with `reflectState`. Add a case to `tests/unit/machines.test.js` and run `npm run docs:machines`. [docs/state-machines.md](docs/state-machines.md) shows every machine.
