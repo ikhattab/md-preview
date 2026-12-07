@@ -1,8 +1,9 @@
 /**
  * mdfor.dev service worker — lets the app open offline.
  *
- * The shell (`/`, entry script, CSS, fonts) is precached on install. Lazy chunks
- * (highlight.js, KaTeX, Mermaid) are cached the first time they load. A new version
+ * The shell (`/`, entry script, the app's own lazy chunks, CSS, fonts) is precached
+ * on install. Library chunks (highlight.js, KaTeX, Mermaid) are cached the first time
+ * they load. A new version
  * waits until the page asks for it (see lib/offline.js) so a deploy never swaps
  * code under someone mid-edit.
  *

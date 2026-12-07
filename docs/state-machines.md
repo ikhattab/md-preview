@@ -408,7 +408,7 @@ stateDiagram-v2
 
 ## vendorLoader
 
-Loading a heavy library the first time the preview needs it: highlight.js for code, KaTeX for math, Pele for diagrams. It counts as loaded only once all of it is, and it's tried again after a failure. In development these run as hljsLoader, katexLoader, and mermaidLoader.
+Loading code the page can start without, the first time it is needed: highlight.js for code, KaTeX for math, and Pele for diagrams when the preview shows them, the preview itself once the editor has painted, and import and export when the reader reaches for them. It counts as loaded only once all of it is, and it's tried again after a failure. In development these run as hljsLoader, katexLoader, mermaidLoader, previewLoader, and filesLoader.
 
 - Defined in [`lib/machines/vendor-loader.js`](../lib/machines/vendor-loader.js)
 
