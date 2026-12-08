@@ -39,12 +39,7 @@ test.beforeEach(async ({ page }) => {
 
   await page.goto('/');
   await page.locator('#editor').fill(fixture);
-  // A narrow screen starts on the editor, and the hidden preview waits to load its libraries.
-  if ((await page.locator('#previewPane').getAttribute('data-state')) === 'deferred') {
-    await expect(page.locator('#preview h1')).toHaveText('Smoke Test');
-  } else {
-    await expect(page.locator('#preview .mermaid.mermaid-rendered > svg')).toBeVisible();
-  }
+  await expect(page.locator('#preview .mermaid.mermaid-rendered > svg')).toBeVisible();
 });
 
 test.afterEach(() => {
@@ -603,59 +598,6 @@ test('loads only the highlighting languages the document uses', async ({ browser
   await expect(preview.locator('pre code.language-sh .hljs-built_in')).toHaveText('echo');
   await expect(preview.locator('pre code.language-rs .hljs-keyword')).toHaveText('fn');
   expect(languages.sort()).toEqual(['bash', 'rust']);
-  await context.close();
-});
-
-test('waits for the Preview tab on a narrow screen before loading its libraries', async ({
-  browser,
-}) => {
-  const context = await browser.newContext({
-    viewport: { width: 375, height: 700 },
-    hasTouch: true,
-    serviceWorkers: 'block',
-  });
-  const page = await context.newPage();
-  const libraries = [];
-  page.on('request', (request) => {
-    const match = /\/chunks\/([\w.-]+?)\.[\w-]+\.js$/.exec(new URL(request.url()).pathname);
-    if (match && ['core', 'katex.min', 'lazy', 'javascript'].includes(match[1])) {
-      libraries.push(match[1]);
-    }
-  });
-  await page.goto('/');
-  const previewPane = page.locator('#previewPane');
-  await expect(previewPane).toHaveAttribute('data-state', 'deferred');
-  await page.waitForLoadState('networkidle');
-  expect(libraries).toEqual([]);
-
-  await page.locator('.view-tab[data-view="preview"]').tap();
-  await expect(previewPane).toHaveAttribute('data-state', 'wanted');
-  const preview = page.locator('#preview');
-  await expect(preview.locator('.katex-display')).toHaveCount(1);
-  await expect(preview.locator('.mermaid.mermaid-rendered > svg')).toBeVisible();
-  await expect(preview.locator('pre code.language-javascript .hljs-keyword').first()).toBeVisible();
-  expect(libraries.sort()).toEqual(['core', 'javascript', 'katex.min', 'lazy']);
-  await context.close();
-});
-
-test('exports math, code, and diagrams that a narrow screen never showed', async ({ browser }) => {
-  const context = await browser.newContext({ viewport: { width: 375, height: 700 } });
-  const page = await context.newPage();
-  await page.goto('/');
-  await page.locator('#editor').fill(fixture);
-  await expect(page.locator('#previewPane')).toHaveAttribute('data-state', 'deferred');
-
-  await page.locator('#headerMenuBtn').click();
-  await page.locator('#exportMenuBtn').click();
-  await page.locator('#exportHtmlBtn').click();
-  const downloadPromise = page.waitForEvent('download');
-  await page.locator('#exportDownloadBtn').click();
-  const download = await downloadPromise;
-  await page.setContent(await readFile(await download.path(), 'utf8'));
-
-  await expect(page.locator('.katex-display')).toHaveCount(1);
-  await expect(page.locator('pre code.language-js .hljs-keyword')).toHaveText('const');
-  await expect(page.locator('.mermaid > svg')).toBeVisible();
   await context.close();
 });
 

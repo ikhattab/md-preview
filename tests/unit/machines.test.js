@@ -15,11 +15,7 @@ import {
 import { dropOverlayMachine, tooltipMachine } from '../../lib/machines/overlays.js';
 import { isOutlineShown, outlineMachine } from '../../lib/machines/outline.js';
 import { lintMachine } from '../../lib/machines/lint.js';
-import {
-  diagramMachine,
-  previewLibrariesMachine,
-  previewRenderMachine,
-} from '../../lib/machines/preview.js';
+import { diagramMachine, previewRenderMachine } from '../../lib/machines/preview.js';
 import { vendorLoaderMachine } from '../../lib/machines/vendor-loader.js';
 import { appUpdateMachine } from '../../lib/machines/app-update.js';
 
@@ -322,13 +318,6 @@ test('diagram: renders once, and only a failed one is retried', () => {
     'rendered',
     'rendered',
   ]);
-});
-
-test('preview libraries: wait until the preview is shown, reached for, or exported', () => {
-  for (const event of ['SHOWN', 'REACHED', 'EXPORT']) {
-    assert.deepEqual(run(previewLibrariesMachine, [event, 'SHOWN']).values, ['wanted', 'wanted']);
-  }
-  assert.equal(createMachine(previewLibrariesMachine).value, 'deferred');
 });
 
 test('vendor loader: loads once, and tries again after a failure', () => {

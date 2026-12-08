@@ -274,21 +274,6 @@ stateDiagram-v2
   open --> open: HEADINGS
 ```
 
-## previewLibraries
-
-Whether the preview may load highlight.js, KaTeX, and Pele for what the document uses. A narrow screen starts on the editor with the preview hidden, so they wait until the reader shows the preview, reaches for its tab (hover, touch, or focus), or exports. Wide screens show the preview from the start. Once wanted, they load as soon as the document needs them.
-
-- Defined in [`lib/machines/preview.js`](../lib/machines/preview.js)
-- State shown on `#previewPane`
-
-```mermaid
-stateDiagram-v2
-  [*] --> deferred
-  deferred --> wanted: SHOWN
-  deferred --> wanted: REACHED
-  deferred --> wanted: EXPORT
-```
-
 ## previewRender
 
 Rendering the preview at most once per animation frame. A forced render, needed when something other than the markdown changed, isn't lost when it joins one already waiting.
