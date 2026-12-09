@@ -573,6 +573,56 @@ test('retries loading highlighting after a language fails to load', async ({ bro
   await context.close();
 });
 
+test('loads import and export only once the reader points at them', async ({ browser }) => {
+  // Blocked so the worker's precaching doesn't fetch the chunk first.
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await context.newPage();
+  const requested = [];
+  page.on('request', (request) => requested.push(new URL(request.url()).pathname));
+
+  await page.goto('/');
+  await page.waitForLoadState('networkidle');
+  expect(requested.filter((path) => path.startsWith('/chunks/import-export.'))).toEqual([]);
+
+  const loading = page.waitForRequest(/\/chunks\/import-export\./);
+  await page.locator('#exportMenuBtn').hover();
+  await loading;
+  await context.close();
+});
+
+test("never shows the welcome guide in place of a saved document's preview", async ({
+  browser,
+}) => {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.addInitScript(() => {
+    localStorage.setItem('md-preview-content', '# Mine\n\nSaved');
+    // Every frame from the one where the editor holds the document until the preview shows it.
+    window.__frames = [];
+    const record = () => {
+      const editor = document.getElementById('editor');
+      const preview = document.getElementById('preview');
+      if (editor?.value) {
+        window.__frames.push({ preview: preview.textContent.trim() });
+      }
+      if (!preview?.querySelector('h1')?.textContent.includes('Mine'))
+        requestAnimationFrame(record);
+    };
+    requestAnimationFrame(record);
+  });
+
+  await page.goto('/');
+  await expect(page.locator('#preview h1')).toHaveText('Mine');
+  const frames = await page.evaluate(() => window.__frames);
+  // The editor painted the document before the preview rendered it, and until then the preview
+  // was empty rather than showing the welcome guide.
+  expect(frames.length).toBeGreaterThan(1);
+  expect(frames.slice(0, -1).map((frame) => frame.preview)).toEqual(
+    frames.slice(0, -1).map(() => '')
+  );
+  await context.close();
+});
+
 test('renders each diagram once while the reader keeps typing', async ({ browser }) => {
   const context = await browser.newContext({ serviceWorkers: 'block' });
   const page = await context.newPage();

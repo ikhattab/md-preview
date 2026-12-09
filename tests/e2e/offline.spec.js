@@ -155,8 +155,13 @@ test('precaches what the app needs to start', async () => {
   expect(precache).toEqual(expect.arrayContaining([entry, stylesheet]));
   expect(precache.some((url) => /\/[^/]+-latin-400-normal\.[^/]+\.woff2$/.test(url))).toBe(true);
 
-  // Fonts only math needs and the big lazy chunks are cached when used, not up front.
-  expect(precache.filter((url) => /KaTeX_|^\/chunks\//.test(url))).toEqual([]);
+  // The app's own chunks and the bundler's runtime are precached, so import and export work
+  // offline. Fonts only math needs and the libraries' chunks are cached when used, not up front.
+  expect(precache.filter((url) => url.startsWith('/chunks/'))).toEqual([
+    expect.stringMatching(/^\/chunks\/import-export\./),
+    expect.stringMatching(/^\/chunks\/rolldown-runtime\./),
+  ]);
+  expect(precache.filter((url) => /KaTeX_/.test(url))).toEqual([]);
   expect(assets.some((url) => url.startsWith('/chunks/'))).toBe(true);
   for (const url of new Set([...precache, ...assets])) {
     await expect(readFile(new URL(url.slice(1), dist))).resolves.toBeDefined();

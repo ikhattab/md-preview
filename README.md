@@ -187,6 +187,7 @@ Every piece of state that changes over time, from the export dialog to the toast
 | `lib/machine.js`                | Runs state machines and shows their state in `data-state`   |
 | `lib/machines/`                 | State machine definitions, one per piece of changing state  |
 | `lib/preview.js`                | Markdown parsing, sanitization, Mermaid, preview updates    |
+| `lib/preview-start.js`          | Starts the preview once the editor has painted              |
 | `lib/preview-blocks.js`         | Updates only the preview blocks that changed                |
 | `lib/frontmatter.js`            | YAML frontmatter detection and metadata table               |
 | `lib/gutter.js`                 | Line-number gutter                                          |
@@ -195,9 +196,13 @@ Every piece of state that changes over time, from the export dialog to the toast
 | `lib/layout.js`                 | Resize, collapse, mobile view, scroll sync                  |
 | `lib/header-menu.js`            | Mobile overflow menu for the header controls                |
 | `lib/content.js`                | Auto-save and content loading                               |
-| `lib/import-export.js`          | Import and Markdown/HTML/PDF export                         |
+| `lib/file-menu.js`              | Import, Export, and guide controls; loads what they run     |
+| `lib/import-export.js`          | Import and Markdown/HTML/PDF export, loaded on first use    |
 | `lib/file-launch.js`            | Opens files the OS launches the installed app with          |
 | `lib/lazy-vendors.js`           | Lazy loading for highlight.js, KaTeX, and Mermaid           |
+| `lib/loader.js`                 | Loads a module once, the first time it's needed             |
+| `lib/hljs-theme.js`             | Light and dark code highlighting themes                     |
+| `lib/toast.js`                  | Toast notifications                                         |
 | `lib/offline.js`                | Service worker registration and the update prompt           |
 | `lib/outline.js`                | Document outline side panel                                 |
 | `lib/media-viewer.js`           | Fullscreen image and diagram viewer                         |
@@ -212,7 +217,7 @@ Every piece of state that changes over time, from the export dialog to the toast
 | `scripts/og-image.html`         | Source page for the social preview image                    |
 | `scripts/state-machines.js`     | Generates `docs/state-machines.md`                          |
 | `scripts/strip-machine-docs.js` | Leaves the machines' documentation out of production builds |
-| `tests/unit/`                   | Unit tests for the state machine definitions                |
+| `tests/unit/`                   | Unit tests for the state machines and the build scripts     |
 | `tests/e2e/`                    | Playwright tests against the production build               |
 | `_headers`                      | Cache and security headers for static hosting               |
 | `site.webmanifest`              | Web app manifest                                            |
