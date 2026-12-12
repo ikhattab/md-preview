@@ -51,7 +51,7 @@
     "dompurify": "^3.5.1",
     "highlight.js": "^11.11.1",
     "katex": "^0.18.10",
-    "lucide": "^1.86.0",
+    "lucide": "^1.88.0",
     "marked": "^18.4.0",
     "marked-alert": "2.1.2",
     "marked-footnote": "1.4.0",
