@@ -1416,6 +1416,74 @@ test("doesn't save the untouched welcome guide, so a later visit gets the curren
   await page.context().close();
 });
 
+for (const { name, saved } of [
+  { name: 'on the welcome guide', saved: null },
+  { name: 'on an older draft', saved: '# Older draft\n' },
+]) {
+  test(`keeps another tab's newer draft when leaving an untouched tab ${name}`, async ({
+    browser,
+  }) => {
+    const context = await browser.newContext();
+    const openTab = async () => {
+      const tab = await context.newPage();
+      await tab.goto('/');
+      return tab;
+    };
+    const savedContent = (tab) => tab.evaluate(() => localStorage.getItem('md-preview-content'));
+
+    if (saved) {
+      const firstTab = await openTab();
+      await firstTab.locator('#editor').fill(saved);
+      await expect.poll(() => savedContent(firstTab)).toBe(saved);
+      await firstTab.close();
+    }
+
+    const untouched = await openTab();
+    const edited = await openTab();
+    if (saved) await expect(untouched.locator('#editor')).toHaveValue(saved);
+    await edited.locator('#editor').fill('# Newer draft\n');
+    await expect.poll(() => savedContent(edited)).toBe('# Newer draft\n');
+
+    await untouched.goto('about:blank');
+    expect(await savedContent(edited)).toBe('# Newer draft\n');
+    const reopened = await openTab();
+    await expect(reopened.locator('#editor')).toHaveValue('# Newer draft\n');
+    await context.close();
+  });
+}
+
+test('saves the last edit when leaving before autosave runs', async ({ page }) => {
+  const editor = page.locator('#editor');
+  await expect(editor).toHaveAttribute('data-autosave', 'saved');
+
+  // Leaves in the same task as the edit, so the autosave timer can't run first.
+  await Promise.all([
+    page.waitForEvent('load'),
+    editor.evaluate((el) => {
+      el.value = '# Last words\n';
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      location.reload();
+    }),
+  ]);
+  await expect(editor).toHaveValue('# Last words\n');
+});
+
+test('stops keeping a copy of the welcome guide saved by an earlier version', async ({
+  browser,
+}) => {
+  const page = await (await browser.newContext()).newPage();
+  const savedContent = () => page.evaluate(() => localStorage.getItem('md-preview-content'));
+
+  await page.goto('/');
+  await page.evaluate(() =>
+    localStorage.setItem('md-preview-content', document.querySelector('#editor').value)
+  );
+  await page.reload();
+  await expect(page.locator('#editor')).toHaveAttribute('data-state', 'welcome');
+  expect(await savedContent()).toBeNull();
+  await page.context().close();
+});
+
 for (const [systemTheme, toggledTheme] of [
   ['light', 'dark'],
   ['dark', 'light'],
