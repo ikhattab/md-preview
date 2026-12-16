@@ -4,6 +4,7 @@ import { createMachine } from '../../lib/machine.js';
 import { exportDialogMachine } from '../../lib/machines/export-dialog.js';
 import { readerTheme, shownTheme, themeMachine } from '../../lib/machines/theme.js';
 import { toastMachine } from '../../lib/machines/toast.js';
+import { autosaveMachine } from '../../lib/machines/autosave.js';
 import { documentMachine, isOwnWork } from '../../lib/machines/document.js';
 import { importMachine } from '../../lib/machines/import.js';
 import {
@@ -160,6 +161,11 @@ test('document: only drafts and files are the reader’s own work, and Undo rest
   machine.send({ type: 'OPENED_GUIDE' });
   machine.send({ type: 'RESTORED', value: 'file', filename: 'a.markdown' });
   assert.deepEqual(machine.state, { value: 'file', context: { filename: 'a.markdown' } });
+});
+
+test('autosave: only a change makes a tab save, and it stays pending until saved', () => {
+  const { values } = run(autosaveMachine, ['SAVED', 'CHANGED', 'CHANGED', 'SAVED', 'SAVED']);
+  assert.deepEqual(values, ['saved', 'pending', 'pending', 'saved', 'saved']);
 });
 
 test('import: asks before replacing work, and the latest file wins', () => {

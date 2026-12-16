@@ -31,6 +31,20 @@ stateDiagram-v2
   reloading --> reloading: CONTROLLER_CHANGED
 ```
 
+## autosave
+
+Whether this tab has changes it has yet to save. Tabs share one saved document, so only a tab with pending changes writes it, whether after a pause in typing or on leaving the page. A write that fails stays pending, so the next one tries again.
+
+- Defined in [`lib/machines/autosave.js`](../lib/machines/autosave.js)
+- State shown on `#editor (data-autosave)`
+
+```mermaid
+stateDiagram-v2
+  [*] --> saved
+  saved --> pending: CHANGED
+  pending --> saved: SAVED
+```
+
 ## diagram
 
 One Mermaid diagram in the preview. A diagram is rendered once, however many preview updates happen meanwhile. One that may load remote images while blocking is on is replaced by a placeholder, and export retries one that failed.
