@@ -114,6 +114,8 @@ Linting is off by default; turn it on from the header. The rules follow [markdow
 | MD041 | First line isn't a top-level heading   |
 | MD047 | File doesn't end with a newline        |
 
+The heading and emphasis checks (MD018, MD022 and MD037) skip top-level fenced and indented code blocks. Whitespace checks still apply inside them.
+
 ## Privacy and security
 
 - Your markdown and settings stay on your device. Nothing is sent to a server.
